@@ -10,6 +10,7 @@ body { background: #000; color: #fff; font-family: system-ui, sans-serif; }
 .bar div { height: 100%; background: #8b5cf6; animation: carregar 3s linear forwards; }
 @keyframes carregar { from { width: 0; } to { width: 100%; } }
 button { background: #161616; color: #fff; border: 1px solid #333; border-radius: 12px; padding: 14px 22px; font-size: 16px; cursor: pointer; }
+button:disabled { opacity: .4; }
 .primary { background: #8b5cf6; border-color: #8b5cf6; }
 .error { color: #f87171; }
 .home { max-width: 720px; margin: auto; padding: 16px; }
@@ -23,8 +24,10 @@ section { display: grid; gap: 12px; margin-top: 48px; text-align: center; }
 .msg { padding: 12px; border-radius: 14px; background: #161616; white-space: pre-wrap; max-width: 85%; }
 .msg.user { align-self: flex-end; background: #4c1d95; }
 .msg small { display: block; }
+.msg img { display: block; width: 100%; border-radius: 10px; margin: 8px 0; }
+.msg a { color: #c4b5fd; }
 textarea { background: #111; color: #fff; border: 1px solid #333; border-radius: 12px; padding: 12px; font: inherit; }
 .actions { display: flex; gap: 8px; }
-.attach { border: 1px solid #333; border-radius: 12px; padding: 14px 22px; cursor: pointer; }
+.actions button, .attach { padding: 14px 16px; }
+.attach { border: 1px solid #333; border-radius: 12px; cursor: pointer; }
 .actions .primary { margin-left: auto; }
-button:disabled { opacity: .4; }
