@@ -5,7 +5,9 @@ from fastapi import FastAPI, UploadFile, File, Header, HTTPException, Depends
 from google.auth.transport import requests as g_requests
 from google.oauth2 import id_token
 from openai import OpenAI
+from pydantic import BaseModel
 from media import jpeg, analyze_video
+from images import generate
 
 load_dotenv()
 app = FastAPI()
@@ -15,8 +17,9 @@ client = OpenAI(api_key=os.environ["GROQ_API_KEY"],
 SYSTEM = """Você é o assistente do Generator Vídeo Editor AI. Responda em português.
 Ajude com conversas, conteúdo audiovisual e planos de edição.
 Nunca escreva código de programação, em nenhuma linguagem.
-Geração de imagens, de vídeos e edição ainda não estão disponíveis:
-nunca finja que executou essas ações."""
+Para criar imagens, o usuário descreve e toca no botão 🎨.
+Geração de vídeos e edição ainda não estão disponíveis.
+Nunca finja que executou uma ação."""
 
 def user(authorization: str = Header("")):
     try:
@@ -26,9 +29,31 @@ def user(authorization: str = Header("")):
     except Exception:
         raise HTTPException(401, "Sessão inválida. Entre novamente.")
 
+def ask(messages):
+    r = client.chat.completions.create(
+        model=os.environ["CHAT_MODEL"], messages=messages,
+        extra_body={"reasoning_effort": "none"})
+    return r.choices[0].message.content
+
 def transcribe(name, data):
     return client.audio.transcriptions.create(
         model="whisper-large-v3-turbo", file=(name, data), language="pt").text
+
+class ImageRequest(BaseModel):
+    prompt: str
+
+@app.post("/api/image")
+def image(req: ImageRequest, u=Depends(user)):
+    try:
+        prompt = ask([
+            {"role": "system", "content":
+                "Transforme o pedido em um prompt detalhado, em inglês, para um "
+                "gerador de imagens. Responda somente com o prompt."},
+            {"role": "user", "content": req.prompt}])
+        return {"image": generate(prompt), "prompt": prompt}
+    except Exception as e:
+        print(e)
+        raise HTTPException(502, "Não foi possível gerar a imagem. Veja o terminal do backend.")
 
 @app.post("/api/transcribe")
 def voice(audio: UploadFile = File(...), u=Depends(user)):
@@ -62,17 +87,14 @@ def chat(history: UploadFile = File(...), file: UploadFile | None = File(None),
         last = max((i for i, m in enumerate(msgs) if m.get("images")), default=-1)
         payload = [{"role": "system", "content": SYSTEM}]
         for i, m in enumerate(msgs):
-            text = f"{m['text']}\n{m.get('note', '')}".strip()
+            text = f"{m['text']}\n{m.get('note') or ''}".strip()
             if i == last:
                 text = [{"type": "text", "text": text}] + [
                     {"type": "image_url", "image_url": {"url": x}} for x in m["images"]]
             role = "assistant" if m["role"] == "assistant" else "user"
             payload.append({"role": role, "content": text})
 
-        r = client.chat.completions.create(
-            model=os.environ["CHAT_MODEL"], messages=payload,
-            extra_body={"reasoning_effort": "none"})
-        return {"reply": r.choices[0].message.content, "images": images, "note": note}
+        return {"reply": ask(payload), "images": images, "note": note}
     except HTTPException:
         raise
     except Exception as e:
