@@ -6,6 +6,7 @@ export default defineConfig({
   server: {
     proxy: {
       "/api/video": "http://localhost:8001",
+      "/api/edit": "http://localhost:8002",
       "/api": "http://localhost:8000",
     },
   },
