@@ -17,3 +17,14 @@ header { display: flex; align-items: center; gap: 12px; }
 header img { width: 40px; height: 40px; border-radius: 50%; }
 header button { margin-left: auto; padding: 8px 14px; }
 section { display: grid; gap: 12px; margin-top: 48px; text-align: center; }
+.chat { max-width: 720px; margin: auto; height: 100dvh; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.chat > button { align-self: flex-start; }
+.msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.msg { padding: 12px; border-radius: 14px; background: #161616; white-space: pre-wrap; max-width: 85%; }
+.msg.user { align-self: flex-end; background: #4c1d95; }
+.msg small { display: block; }
+textarea { background: #111; color: #fff; border: 1px solid #333; border-radius: 12px; padding: 12px; font: inherit; }
+.actions { display: flex; gap: 8px; }
+.attach { border: 1px solid #333; border-radius: 12px; padding: 14px 22px; cursor: pointer; }
+.actions .primary { margin-left: auto; }
+button:disabled { opacity: .4; }
