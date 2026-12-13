@@ -3,14 +3,15 @@ import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
 import Chat from "./Chat.jsx";
 import Video from "./Video.jsx";
+import Editor from "./Editor.jsx";
 
 export default function Home({ user }) {
   const [tela, setTela] = useState("home");
-  const [aviso, setAviso] = useState("");
   const voltar = () => setTela("home");
 
   if (tela === "chat") return <Chat onBack={voltar} />;
   if (tela === "video") return <Video onBack={voltar} />;
+  if (tela === "editor") return <Editor onBack={voltar} />;
 
   return (
     <main className="home">
@@ -22,10 +23,7 @@ export default function Home({ user }) {
       <section>
         <button className="primary" onClick={() => setTela("chat")}>+ Criar</button>
         <button className="primary" onClick={() => setTela("video")}>🎬 Criar vídeo</button>
-        <button onClick={() => setAviso("O histórico ainda não foi implementado.")}>
-          Histórico
-        </button>
-        <p>{aviso}</p>
+        <button className="primary" onClick={() => setTela("editor")}>✂️ Editar vídeo</button>
       </section>
     </main>
   );
